@@ -1,5 +1,9 @@
 # VERSION HISTORY
 
+## [0.6.3] - 2026-12-05
+### Ecosystem Dependency Upgrade & Legacy Cleanup
+- Upgraded dependencies (next 16.5.0, react 19.3, framer-motion v14, tailwindcss v4, lucide-react v1.86) and verified lint and build.
+
 ## [0.6.2] - 2026-09-26
 - **Cyber-Elegant ConfirmModal & Toast Standard (`src/components/ui/ConfirmModal.tsx`, `src/components/ui/Toast.tsx`)**: Created modular, Framer Motion-powered `ConfirmProvider` and `ToastProvider` adhering strictly to Zorvik Cyber-Elegant design governance (`#090914`, subtle border glows, Lucide icons).
 - **Elimination of Browser Native Dialogs (`faqs/page.tsx`, `integrations/page.tsx`, `superadmin/page.tsx`, `widget/page.tsx`)**: Replaced all raw `confirm()` and `alert()` calls across the entire platform with asynchronous `useConfirm()` dialogs and responsive `useToast()` feedback.
