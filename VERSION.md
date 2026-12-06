@@ -1,5 +1,9 @@
 # VERSION HISTORY
 
+## [0.6.5] - 2026-12-06
+### Ticket Lifecycle Automated Tests
+- Added `npm test` script and `tests/ticketLifecycle.test.mjs` verifying `close` action and server-side `resolved`/`closed` message guards (2 passing tests).
+
 ## [0.6.4] - 2026-12-06
 ### Ticket Lifecycle Completion & Widget Guard
 - Added `action: 'close'` in `POST /api/dashboard` (`tc_status -> 'closed'`, audit-logged) and blocked `send_reply` from reopening `'closed'` tickets.
