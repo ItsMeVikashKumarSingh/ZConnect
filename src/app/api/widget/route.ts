@@ -245,16 +245,23 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false, error: 'Missing conversationId or message text' }, { status: 400 });
       }
 
-      // Verify conversation ownership
+      // Verify conversation ownership and state
       const { data: conv, error: convErr } = await supabase
         .from('tbl_conversations')
-        .select('tc_id')
+        .select('tc_id, tc_status')
         .eq('tc_id', conversationId)
         .eq('tc_project_id', projectId)
         .single();
 
       if (convErr || !conv) {
         return NextResponse.json({ success: false, error: 'Conversation access denied' }, { status: 403 });
+      }
+
+      if (conv.tc_status === 'resolved' || conv.tc_status === 'closed') {
+        return NextResponse.json(
+          { success: false, error: `Cannot send messages to a '${conv.tc_status}' conversation.` },
+          { status: 409 }
+        );
       }
 
       // Insert message

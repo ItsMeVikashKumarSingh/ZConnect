@@ -1,5 +1,10 @@
 # VERSION HISTORY
 
+## [0.6.4] - 2026-12-06
+### Ticket Lifecycle Completion & Widget Guard
+- Added `action: 'close'` in `POST /api/dashboard` (`tc_status -> 'closed'`, audit-logged) and blocked `send_reply` from reopening `'closed'` tickets.
+- Added server-side guard in `POST /api/widget` (`send_message`) rejecting messages on `'resolved'` or `'closed'` tickets (`409 Conflict`).
+
 ## [0.6.3] - 2026-12-05
 ### Ecosystem Dependency Upgrade & Legacy Cleanup
 - Upgraded dependencies (next 16.5.0, react 19.3, framer-motion v14, tailwindcss v4, lucide-react v1.86) and verified lint and build.

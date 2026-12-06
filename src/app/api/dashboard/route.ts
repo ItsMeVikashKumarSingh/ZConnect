@@ -207,16 +207,23 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false, error: 'Missing conversationId, message, or senderId' }, { status: 400 });
       }
 
-      // Verify conversation ownership
+      // Verify conversation ownership and state
       const { data: conv } = await supabase
         .from('tbl_conversations')
-        .select('tc_id')
+        .select('tc_id, tc_status')
         .eq('tc_id', conversationId)
         .eq('tc_project_id', projectId)
         .single();
 
       if (!conv) {
         return NextResponse.json({ success: false, error: 'Access denied' }, { status: 403 });
+      }
+
+      if (conv.tc_status === 'closed') {
+        return NextResponse.json(
+          { success: false, error: 'Closed conversations cannot be reopened.' },
+          { status: 409 }
+        );
       }
 
       // Insert message as role 'client'
@@ -330,6 +337,51 @@ export async function POST(req: NextRequest) {
       }).catch((e) => console.error('Integration trigger failed:', e));
 
       return NextResponse.json({ success: true });
+    }
+
+    // 2b. Close Conversation (terminal state)
+    if (action === 'close') {
+      const { conversationId } = body;
+      if (!conversationId) {
+        return NextResponse.json({ success: false, error: 'Missing conversationId' }, { status: 400 });
+      }
+
+      const { data: conv } = await supabase
+        .from('tbl_conversations')
+        .select('tc_id, tc_status')
+        .eq('tc_id', conversationId)
+        .eq('tc_project_id', projectId)
+        .single();
+
+      if (!conv) {
+        return NextResponse.json({ success: false, error: 'Access denied' }, { status: 403 });
+      }
+
+      if (conv.tc_status === 'closed') {
+        return NextResponse.json({ success: true, status: 'closed' });
+      }
+
+      const { error } = await supabase
+        .from('tbl_conversations')
+        .update({
+          tc_status: 'closed',
+          tc_updated_at: new Date().toISOString(),
+        })
+        .eq('tc_id', conversationId);
+
+      if (error) throw error;
+
+      writeAuditLog({
+        projectId,
+        adminId: session.userId,
+        action: 'CLOSE',
+        entity: 'CONVERSATION',
+        metadata: { conversationId, previousStatus: conv.tc_status },
+        ipAddress,
+        userAgent,
+      }).catch((e) => console.error('Audit log failed:', e));
+
+      return NextResponse.json({ success: true, status: 'closed' });
     }
 
     // 3. Upsert FAQ
